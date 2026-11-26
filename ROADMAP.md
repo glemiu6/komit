@@ -16,7 +16,6 @@ komit already provides the core features needed for local AI-assisted commit gen
 |---|---|
 | Local commit generation with Ollama | ✅ |
 | Conventional, simple, and detailed commit styles | ✅ |
-| Branch-aware commit generation | ✅ |
 | Commit history context | ✅ |
 | Large diff handling | ✅ |
 | Deep analysis mode | ✅ |
@@ -146,7 +145,6 @@ Provider         ollama
 Style            conventional
 Max diff         4000
 Timeout          60
-Branch context   enabled
 ```
 
 | Feature | Status |

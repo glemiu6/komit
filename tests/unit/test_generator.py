@@ -93,17 +93,10 @@ class TestPromptSelection:
         generate_message("diff", KomitConfig(style="unknown"))
         assert STYLES["conventional"] in _system_prompt(provider)
 
-    def test_branch_name_is_passed_to_system_prompt(self, mock_provider):
-        provider, _ = mock_provider
-        generate_message("diff", branch_info="feat/auth-login")
-        prompt = _system_prompt(provider)
-        assert "feat/auth-login" in prompt
-        assert "INFERRED COMMIT TYPE: feat" in prompt
-
-    def test_absent_branch_is_not_invented(self, mock_provider):
+    def test_prompt_does_not_include_branch_context(self, mock_provider):
         provider, _ = mock_provider
         generate_message("diff")
-        assert "No branch name is available" in _system_prompt(provider)
+        assert "branch" not in _system_prompt(provider).lower()
 
 
 class TestGenerateMessage:

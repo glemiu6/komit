@@ -44,12 +44,6 @@ def init_config() -> None:
         print("Max diff length and timeout must be positive integers.")
         return
 
-    include_branch = input("Include branch name [true/false]: ").strip().lower() or "true"
-
-    if include_branch not in ("true", "false"):
-        print("Include branch name must be true or false.")
-        return
-
     if provider == "ollama":
         url = input("Ollama URL [http://localhost:11434]: ").strip() or "http://localhost:11434"
         provider_config = f'ollama_url = "{url}"'
@@ -63,7 +57,6 @@ provider = "{provider}"
 {provider_config}
 max_diff_length = {max_diff}
 timeout = {timeout}
-include_branch_name = {include_branch}
 """
 
     with open(path, "w", encoding="utf-8") as f:

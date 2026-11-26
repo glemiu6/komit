@@ -15,22 +15,12 @@ from komit.generator import STYLES, generate_message
 from komit.git_utils import (
     commit,
     commit_with_editor,
-    get_current_branch,
     get_staged_diff,
     get_staged_files,
     is_git_repo,
 )
 from komit.komitconfig import KomitConfig
 from komit.update_utils import check_for_updates, uninstall, update
-
-
-def _parse_bool(value: str) -> bool:
-    normalized = value.lower()
-    if normalized in {"true", "1", "yes", "y", "on"}:
-        return True
-    if normalized in {"false", "0", "no", "n", "off"}:
-        return False
-    raise argparse.ArgumentTypeError("Expected true or false.")
 
 
 def parse_args(argv=None):
@@ -92,23 +82,6 @@ def parse_args(argv=None):
         default=None,
         metavar="<sec>",
         help="LLM request timeout in seconds (default: 60)",
-    )
-    # flag for branch detection
-    config_group.add_argument(
-        "--include_branch_name",
-        "--include-branch-name",
-        "-ib",
-        type=_parse_bool,
-        default=None,
-        metavar="<bool>",
-        help="Include branch name in commit message (true/false).",
-    )
-    config_group.add_argument(
-        "--no-include-branch-name",
-        dest="include_branch_name",
-        action="store_false",
-        default=None,
-        help="Omit the branch name from commit messages.",
     )
     config_group.add_argument(
         "--provider",
@@ -193,12 +166,6 @@ def run():
     files_text = "\n".join(f" [cyan]•[/cyan] {f}" for f in files)
     console.print(Panel(files_text, title=f"Staged files ({len(files)})", border_style="blue"))
     config = KomitConfig.from_sources(args)
-    try:
-        branch_name = get_current_branch() if config.include_branch_name else ""
-    except (subprocess.CalledProcessError, OSError) as exc:
-        console.print(f"Could not read the current branch: {exc}", style="bold red")
-        sys.exit(1)
-    console.print(f"Branch name: [blue]{branch_name}[/blue]", style="dim")
     console.print(
         f"Model: [cyan]{config.model}[/cyan] · Style: [cyan]{config.style}[/cyan]", style="dim"
     )  # noqa: E501
@@ -217,7 +184,7 @@ def run():
         )  # noqa: E501
         with console.status(status_msg, spinner="dots"):
             message, truncated = generate_message(
-                diff=diff, config=config, branch_info=branch_name, deep=args.deep
+                diff=diff, config=config, deep=args.deep
             )  # noqa: E501
             if truncated:
                 console.print(
@@ -283,7 +250,7 @@ def run():
                 try:
                     with console.status("Regenerating...", spinner="dots"):
                         message, truncated = generate_message(
-                            diff=diff, config=config, branch_info=branch_name
+                            diff=diff, config=config
                         )  # noqa: E501
                     console.print(
                         Panel(message, title="New suggested message:", border_style="green")

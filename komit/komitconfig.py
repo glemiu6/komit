@@ -11,7 +11,6 @@ class KomitConfig:
     max_diff_length: int = 4000
     ollama_url: str = "http://localhost:11434"
     timeout: int = 60
-    include_branch_name: bool = True
     base_url: str = "http://localhost:8080/v1"
     provider: str = "ollama"
 
@@ -30,9 +29,6 @@ class KomitConfig:
             max_diff_length=pick(args.max_diff, "max_diff_length", cls.max_diff_length),
             ollama_url=pick(args.ollama_url, "ollama_url", cls.ollama_url),
             timeout=pick(args.timeout, "timeout", cls.timeout),
-            include_branch_name=pick(
-                args.include_branch_name, "include_branch_name", cls.include_branch_name
-            ),
             base_url=pick(
                 getattr(args, "base_url", None), file_key="base_url", default=cls.base_url
             ),

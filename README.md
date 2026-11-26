@@ -1,6 +1,6 @@
 # 🤖 komit
 
-AI-assisted Git commit messages from your staged changes. Komit reads the diff, recent commit history, changed files, and—optionally—the current branch, then suggests a commit message you can review before committing.
+AI-assisted Git commit messages from your staged changes. Komit reads the diff, recent commit history, and changed files, then suggests a commit message you can review before committing.
 
 It runs locally by default with Ollama and also supports OpenAI-compatible providers.
 
@@ -12,7 +12,7 @@ It runs locally by default with Ollama and also supports OpenAI-compatible provi
 ## Highlights
 
 - **Provider-based LLM integration** — use Ollama or an OpenAI-compatible API through one configuration surface.
-- **Context-aware messages** — uses staged diffs, modified files, recent commits, and branch-derived type/scope hints.
+- **Context-aware messages** — uses staged diffs, modified files, and recent commits.
 - **Three output styles** — Conventional Commits, simple one-line messages, or detailed messages with bullet points.
 - **Large-diff support** — allocates context per file and offers `--deep` mode for file-by-file summaries.
 - **Safe review workflow** — preview with `--dry-run`, explain changes with `--explain`, regenerate, edit, or cancel before committing.
@@ -84,10 +84,9 @@ ollama_url = "http://localhost:11434"
 base_url = "http://localhost:8080/v1"
 max_diff_length = 4000
 timeout = 60
-include_branch_name = true
 ```
 
-The main configuration options are `provider`, `model`, `style`, `ollama_url`, `base_url`, `max_diff_length`, `timeout`, and `include_branch_name`.
+The main configuration options are `provider`, `model`, `style`, `ollama_url`, `base_url`, `max_diff_length`, and `timeout`.
 
 ## Download and installation options
 

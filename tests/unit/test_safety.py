@@ -15,7 +15,6 @@ def test_staged_diff_change_prevents_commit(capsys):
         patch("komit.main.is_git_repo", return_value=True),
         patch("komit.main.get_staged_diff", side_effect=["original diff", "new diff"]),
         patch("komit.main.get_staged_files", return_value=["code.py"]),
-        patch("komit.main.get_current_branch", return_value="feature/test"),
         patch("komit.main.KomitConfig.from_sources", return_value=KomitConfig()),
         patch("komit.main.generate_message", return_value=("feat: change", [])),
         patch("komit.main.Prompt.ask", return_value="y"),

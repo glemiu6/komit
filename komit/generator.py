@@ -6,7 +6,6 @@ from komit.git_utils import (
     allocate_diff,
     get_changed_files,
     get_recent_commits,
-    parse_branch_name,
     split_diff_by_file,
 )
 from komit.komitconfig import KomitConfig
@@ -19,21 +18,18 @@ STYLES = {
     "conventional": (
         "Generate a Conventional Commit message (type: description).\n"
         "Types: feat, fix, docs, style, refactor, test, chore, perf, ci, build.\n"
-        "Format with branch: 'type: description [branch-name]'\n"
-        "Example: 'feat: add user authentication [feature/login]'\n"
+        "Example: 'feat: add user authentication'\n"
         "Return only the commit message as plain text."
     ),
     "simple": (
         "Generate a short, clear, single-line commit message in the imperative mood.\n"
-        "Format with branch: 'Description [branch-name]'\n"
-        "Example: 'Add user authentication [feature/login]'\n"
+        "Example: 'Add user authentication'\n"
         "Return only the commit message as plain text."
     ),
     "detailed": (
         "Generate a commit message with a short title and supporting bullet points.\n"
-        "Append the branch name in brackets to the title line, if provided.\n"
         "Example:\n"
-        "feat: add user authentication [feature/login]\n\n"
+        "feat: add user authentication\n\n"
         "- Add login endpoint\n"
         "- Add JWT token generation\n"
         "Return only the commit message as plain text."
@@ -46,15 +42,12 @@ You are a developer tool that creates accurate Git commit messages from staged d
 1. Follow this style exactly:
 {style_rules}
 
-2. Branch handling:
-{branch_context}
-
-3. Focus:
+2. Focus:
 - Describe what actually changed; do not invent features or fixes.
 - Prioritize code changes over documentation when both are present.
 - Ignore CHANGELOG.md and ROADMAP.md when deciding the commit type.
 
-4. Output:
+3. Output:
 - Output only the raw commit message.
 - Do not include explanations, Markdown fences, or other commentary.
 - Do not add empty brackets or parentheses.
@@ -111,28 +104,6 @@ def _generate_text(
     return response.strip()
 
 
-def _branch_context(branch_info: str) -> str:
-    """Build branch instructions without inventing a branch name."""
-    active_branch = branch_info.strip()
-    if not active_branch or active_branch.lower() == "unreleased":
-        return (
-            "No branch name is available. Do not append brackets, "
-            "placeholders, or guessed branch names."
-        )
-
-    parsed_branch = parse_branch_name(active_branch)
-    context = f"CURRENT GIT BRANCH: {active_branch}\n"
-    if parsed_branch["type"]:
-        context += f"INFERRED COMMIT TYPE: {parsed_branch['type']}\n"
-    if parsed_branch["scope"]:
-        context += f"INFERRED SCOPE: {parsed_branch['scope']}\n"
-    context += (
-        f"Append exactly '[{active_branch}]' to the end of the title line. "
-        "Do not append it to any body lines."
-    )
-    return context
-
-
 def _summarize_file_with_provider(
     filename: str,
     chunk: str,
@@ -153,7 +124,6 @@ def _summarize_file_with_provider(
 def generate_message(
     diff: str,
     config: KomitConfig | None = None,
-    branch_info: str = "",
     deep: bool = False,
 ) -> tuple[str, list[str] | None]:
     """Generate and validate a message for the current staged changes."""
@@ -182,7 +152,6 @@ def generate_message(
         style = config.style if config.style in STYLES else "conventional"
         system_prompt = SYSTEM_PROMPT_TEMPLATE.format(
             style_rules=STYLES[style],
-            branch_context=_branch_context(branch_info),
         )
         user_prompt = (
             "Review this staged Git diff and generate the commit message:\n\n"

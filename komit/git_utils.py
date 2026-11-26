@@ -1,5 +1,4 @@
 # komit/git_utils.py
-import re
 import subprocess
 
 
@@ -45,17 +44,6 @@ def commit_with_editor(message: str) -> None:
     subprocess.run(["git", "commit", "-m", message, "-e"], check=True, text=True, encoding="utf-8")
 
 
-def get_current_branch() -> str:
-    result = subprocess.run(
-        ["git", "rev-parse", "--abbrev-ref", "HEAD"],
-        check=True,
-        text=True,
-        encoding="utf-8",
-        capture_output=True,
-    )
-    return result.stdout.strip()
-
-
 def get_recent_commits(n: int = 3) -> str:
     try:
         result = subprocess.run(
@@ -78,22 +66,6 @@ def is_git_repo() -> bool:
         encoding="utf-8",
     )
     return result.returncode == 0
-
-
-def parse_branch_name(branch_name: str) -> dict:
-    if not branch_name:
-        return {"type": None, "scope": None}
-
-    branch_name = branch_name.strip().lower()
-
-    match = re.match(r"^([a-z]+)[/\-]([a-z0-9\-_]+)", branch_name)
-    if match:
-        inferred_type = match.group(1)
-        inferred_scope = match.group(2)
-        valid_types = ["feat", "fix", "chore", "docs", "style", "refactor", "test", "ci", "perf"]
-        if inferred_type in valid_types:
-            return {"type": inferred_type, "scope": inferred_scope}
-    return {"type": None, "scope": None}
 
 
 def split_diff_by_file(diff: str) -> dict[str, str]:
