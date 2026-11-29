@@ -183,9 +183,7 @@ def run():
             else "Generate commit message..."
         )  # noqa: E501
         with console.status(status_msg, spinner="dots"):
-            message, truncated = generate_message(
-                diff=diff, config=config, deep=args.deep
-            )  # noqa: E501
+            message, truncated = generate_message(diff=diff, config=config, deep=args.deep)  # noqa: E501
             if truncated:
                 console.print(
                     f"[yellow]!! Large files were truncated: {', '.join(truncated)}[/yellow]"
@@ -249,9 +247,7 @@ def run():
             case "r":
                 try:
                     with console.status("Regenerating...", spinner="dots"):
-                        message, truncated = generate_message(
-                            diff=diff, config=config
-                        )  # noqa: E501
+                        message, truncated = generate_message(diff=diff, config=config)  # noqa: E501
                     console.print(
                         Panel(message, title="New suggested message:", border_style="green")
                     )  # noqa: E501
